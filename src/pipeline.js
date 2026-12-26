@@ -247,9 +247,9 @@ export class Pipeline {
     this.rayMat = sm(/* glsl */`uniform sampler2D tDepth, tCloud; uniform vec2 uSunUv; uniform float uAmt; ${NOISE_GLSL} varying vec2 vUv;
       void main(){ vec2 d = (uSunUv - vUv) / 26.0; vec2 u = vUv + d * ign(gl_FragCoord.xy); float s = 0.0, w = 1.0;
         for (int i = 0; i < 26; i++) { float k = step(1.0, texture2D(tDepth, u).r) * texture2D(tCloud, u).a; vec2 q = (u - uSunUv) * vec2(1.6, 1.0); s += k * w * exp(-dot(q, q) * 5.0); w *= 0.955; u += d; }
-        gl_FragColor = vec4(vec3(s / 26.0 * uAmt), 1.0); }`, { tCloud: { value: null }, uSunUv: { value: new THREE.Vector2() }, uAmt: { value: 0 } });
+        vec2 e = (vUv - uSunUv) * vec2(1.6, 1.0); gl_FragColor = vec4(vec3(s / 26.0 * uAmt * (0.10 + 0.90 * exp(-dot(e, e) * 3.6))), 1.0); }`, { tCloud: { value: null }, uSunUv: { value: new THREE.Vector2() }, uAmt: { value: 0 } });
 
-    this.finalMat = sm(/* glsl */`uniform sampler2D tIn, tSoft, tBloom, tRays; uniform vec2 uRes, uSunUv; uniform vec3 uGlow; uniform float uTime, uSpeed, uFocusAmt, uDamage, uFade, uFlash, uFlare, uNight, uDof, uDofAt, uNear, uFar; uniform sampler2D tDepth; ${NOISE_GLSL} varying vec2 vUv;
+    this.finalMat = sm(/* glsl */`uniform sampler2D tIn, tSoft, tBloom, tRays; uniform vec2 uRes, uSunUv; uniform vec3 uGlow; uniform float uStop, uTime, uSpeed, uFocusAmt, uDamage, uFade, uFlash, uFlare, uNight, uDof, uDofAt, uNear, uFar; uniform sampler2D tDepth; ${NOISE_GLSL} varying vec2 vUv;
       float lz(vec2 u) { float d = texture2D(tDepth, u).r; return uNear * uFar / (uFar - d * (uFar - uNear)); }
       float coc(float z) { return clamp((1.0 - uDofAt / z) * (z > uDofAt ? 1.0 : 0.8), -1.0, 1.0) * uDof; }
       vec3 aces(vec3 v) { v = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777) * v; vec3 a = v * (v + 0.0245786) - 0.000090537, b = v * (0.983729 * v + 0.4329510) + 0.238081; v = a / b;
@@ -266,20 +266,20 @@ export class Pipeline {
         else if (uDof > 0.01) { float c0 = abs(coc(lz(vUv))), W = 0.0; j *= 0.55; float R = 0.0135; for (int i = 0; i < 26; i++) { float a = (float(i) + j) * 2.39996, r = sqrt((float(i) + 0.5) / 26.0) * R; vec2 u = vUv + vec2(cos(a), sin(a)) * r * vec2(uRes.y / uRes.x, 1.0); float cs = abs(coc(lz(u))); float w = smoothstep(r * 0.55, r * 1.05, max(cs, 0.0) * R) * (lz(u) > lz(vUv) + 0.4 ? smoothstep(0.0, 0.25, c0) : 1.0) + (i == 0 ? 0.02 : 0.0); vec3 q = min(mix(texture2D(tIn, u).rgb, texture2D(tSoft, u).rgb, smoothstep(0.08, 0.30, cs)), vec3(14.0)); col += q * w; W += w; } col = mix(texture2D(tIn, vUv).rgb, col / max(W, 1e-3), clamp(max(c0 * 6.0, W * 0.35), 0.0, 1.0)); blur = 0.01; }
         else col = vec3(texture2D(tIn, vUv + c * ca * r2 * 6.0).r, texture2D(tIn, vUv).g, texture2D(tIn, vUv - c * ca * r2 * 6.0).b);
         { vec2 e = 1.0 / uRes; vec3 a1 = texture2D(tIn, vUv + vec2(e.x, 0.0)).rgb, a2 = texture2D(tIn, vUv - vec2(e.x, 0.0)).rgb, a3 = texture2D(tIn, vUv + vec2(0.0, e.y)).rgb, a4 = texture2D(tIn, vUv - vec2(0.0, e.y)).rgb; vec3 lo = min(col, min(min(a1, a2), min(a3, a4))), hi = max(col, max(max(a1, a2), max(a3, a4))); col = clamp(col + (col * 4.0 - a1 - a2 - a3 - a4) * 0.16 * smoothstep(0.002, 0.0, blur), lo * 0.8, hi * 1.15); }
-        col += texture2D(tBloom, vUv).rgb * 0.115;
+        col += texture2D(tBloom, vUv).rgb * mix(0.115, 0.070, uStop);
         col += uGlow * texture2D(tRays, vUv).r + uGlow * flare(vUv) * uFlare;
         col *= mix(1.02, 1.75, uNight);
         col *= 1.0 - smoothstep(0.12, 0.72, r2) * (0.42 + uFocusAmt * 0.4);
-        col = aces(col * 1.30);
+        col = max(col - 0.020 * uStop, 0.0); col = aces(col * mix(1.30, 0.98, uStop));
         float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
         col = mix(vec3(l), col, mix(0.80, 1.07, smoothstep(0.0, 0.32, l)));
-        col = mix(col, col * col * (3.0 - 2.0 * col), 0.26);
+        col = mix(col, col * col * (3.0 - 2.0 * col), mix(0.26, 0.42, uStop));
         col += (vec3(0.012, 0.016, 0.026) * (1.0 - l) + vec3(0.030, 0.012, -0.015) * l) * 0.22;
         vec3 fo = vec3(l) * vec3(0.52, 0.72, 0.95); float warm = smoothstep(0.10, 0.45, col.r - col.b); col = mix(col, mix(fo, col * vec3(1.35, 1.12, 0.6), warm), uFocusAmt * 0.75);
         col = mix(col, vec3(0.55, 0.02, 0.02), uDamage * smoothstep(0.10, 0.55, r2) * 0.85);
         col = pow(max(col, 0.0), vec3(1.0 / 2.2)); col += (h21(gl_FragCoord.xy + fract(uTime) * 91.0) - 0.5) * 0.022;
         col = mix(col, vec3(1.0), uFlash); gl_FragColor = vec4(col * (1.0 - uFade), 1.0);
-      }`, { tIn: { value: null }, tSoft: { value: null }, tBloom: { value: null }, tRays: { value: null }, uSunUv: this.rayMat.uniforms.uSunUv, uSpeed: { value: 0 }, uFocusAmt: { value: 0 }, uDamage: { value: 0 }, uFade: { value: 0 }, uFlash: { value: 0 }, uFlare: { value: 0 }, uDof: { value: 0 }, uDofAt: { value: 5 } });
+      }`, { tIn: { value: null }, tSoft: { value: null }, tBloom: { value: null }, tRays: { value: null }, uSunUv: this.rayMat.uniforms.uSunUv, uSpeed: { value: 0 }, uFocusAmt: { value: 0 }, uDamage: { value: 0 }, uFade: { value: 0 }, uFlash: { value: 0 }, uFlare: { value: 0 }, uStop: { value: 0 }, uDof: { value: 0 }, uDofAt: { value: 5 } });
     this.prevVP = new THREE.Matrix4(); this.v = new THREE.Vector3();
   }
 
@@ -333,12 +333,13 @@ export class Pipeline {
 
     const s = this.v.copy(U.uSunDir.value).multiplyScalar(5000).add(cu.uCam.value).project(camera), ahead = U.uSunDir.value.dot(camera.getWorldDirection(new THREE.Vector3()));
     const ru = this.rayMat.uniforms; ru.uSunUv.value.set(s.x * 0.5 + 0.5, s.y * 0.5 + 0.5); ru.tCloud.value = this.cl[1].texture;
-    const up = THREE.MathUtils.smoothstep(U.uSunDir.value.y, -0.05, 0.03); ru.uAmt.value = ahead > 0 ? 0.62 * THREE.MathUtils.smoothstep(ahead, 0.15, 0.7) * up : 0;
+    const up = THREE.MathUtils.smoothstep(U.uSunDir.value.y, -0.05, 0.03); ru.uAmt.value = ahead > 0 ? 0.40 * THREE.MathUtils.smoothstep(ahead, 0.15, 0.7) * up : 0;
     this.pass(this.rayMat, this.rays);
 
     const f = this.finalMat.uniforms, L = this.look; if (L.dof > 0.01) { const u = this.downMat.uniforms; u.tIn.value = lit; u.uPx.value.set(1 / this.W, 1 / this.H); this.pass(this.downMat, this.soft[0]); u.tIn.value = this.soft[0].texture; u.uPx.value.set(2 / this.W, 2 / this.H); this.pass(this.downMat, this.soft[1]); f.tSoft.value = this.soft[1].texture; } f.tIn.value = lit; f.tBloom.value = this.bl[0].texture; f.tRays.value = this.rays.texture;
     f.uSpeed.value = L.speed; f.uFocusAmt.value = L.focus; f.uDamage.value = L.damage; f.uFade.value = L.fade; f.uDof.value = L.dof; f.uDofAt.value = L.dofAt; f.uFlash.value = L.flash;
     f.uFlare.value = ahead > 0 && Math.abs(s.x) < 1.1 && Math.abs(s.y) < 1.1 && !this.sunHidden ? up * 0.8 : 0;
+    { const want = up * THREE.MathUtils.smoothstep(ahead, 0.55, 0.96) * (1 - U.uStorm.value), st = f.uStop; st.value = cutNow ? want : st.value + (want - st.value) * 0.06; }
     this.pass(this.finalMat, null); this.frame++;
   }
 }
