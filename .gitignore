@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+# Test helpers, only used while making the game
+dev.html
+devkit.js
+autopilot.js
+flocktest.js
+storytest.js
+flighttest.js
+shots.js

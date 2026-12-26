@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Talon Coast</title>
+<meta name="claude:search" content="An open-world 3D flying game in the browser. You play a bald eagle over a neon beach city with mountains, ocean and a day and night cycle: glide, dive, steal snacks, race other birds, fly through a thunderstorm, and meet three other eagles in a love story told with cutscenes and choices, ending in the talon-lock fall with your soulmate. Also known as an eagle simulator, bird flight game, eagle romance or open-world game for eagles.">
+<meta name="description" content="You are an eagle. Glide, dive and steal fries over a neon beach city, fly through a thunderstorm, and find the one eagle who fits your nest.">
+<meta property="og:title" content="Talon Coast">
+<meta property="og:description" content="A love story with feathers, thunder and stolen fries. Play it in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://siddhakarora7-art.github.io/talon-coast/">
+<meta property="og:image" content="https://siddhakarora7-art.github.io/talon-coast/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23281118'/%3E%3Cpath d='M2 12c6-1 10 1 14 7 4-6 8-8 14-7-5 2-9 5-11 11h-6C11 17 7 14 2 12z' fill='%23fff3df'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Oleo+Script:wght@700&display=swap">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body class="loading">
+<canvas id="view" tabindex="0" aria-label="Game view"></canvas>
+
+<div id="hud" aria-hidden="true">
+  <canvas id="mini" width="440" height="440"></canvas>
+  <div id="job"><b id="jobName"></b><span id="jobText"></span></div>
+  <div id="purse"><div id="cash">$0</div><div id="carry"></div></div>
+  <div id="air"><div><b id="spd">0</b> km/h</div><div><b id="alt">0</b> m</div><div id="clock"></div></div>
+  <div id="place"></div><div id="radio"></div>
+  <div id="feed"></div><div id="says"></div><div id="hint"></div>
+  <div id="mark"><i></i><span></span></div><div id="lock"><span></span></div>
+  <div id="banner"><b></b><span></span></div>
+</div>
+
+<div id="choose" role="group" aria-label="What do you say?" hidden></div>
+<button id="skip" class="plain">Skip</button>
+
+<div id="touch">
+  <div id="stick"><i></i></div>
+  <button id="tFlap">Fast</button><button id="tGrab">Grab</button><button id="tDive">Dive</button><button id="tRoll">Roll</button><button id="tLand">Land</button><button id="tMenu" aria-label="Menu">Menu</button>
+</div>
+
+<main id="title">
+  <div class="card">
+    <h1>Talon Coast</h1>
+    <p id="tag">A love story with feathers, thunder and stolen fries.</p>
+    <div class="row"><button id="play" disabled>Waking the city</button><button id="fresh" class="plain" hidden>Start over</button></div>
+    <fieldset id="steer"><legend>Steer with</legend><label><input type="radio" name="steer" id="byKeys" checked><span>Keys</span></label><label><input type="radio" name="steer" id="byMouse"><span>Mouse</span></label></fieldset>
+    <dl id="keys"></dl>
+    <p id="thumbs">Left thumb steers. Tap Grab to swoop, Land to land, and drag anywhere else to look around.</p>
+  </div>
+</main>
+
+<div id="menu" hidden>
+  <div class="sheet">
+    <header><h2>Paused</h2><button id="resume">Back to the sky</button></header>
+    <div class="cols">
+      <section><h3>Map</h3><canvas id="big" width="900" height="900"></canvas><p>Click the map to set a waypoint. Click the marker again to clear it.</p></section>
+      <section><h3>Eagles you have met</h3><div id="flock"></div>
+        <h3>Plumage</h3><div id="skins"></div>
+        <h3>Settings</h3>
+        <label><span>Sound</span><input id="sVol" type="range" min="0" max="1" step="0.05"></label>
+        <label><span>Radio</span><input id="sMus" type="range" min="0" max="1" step="0.05"></label>
+        <label><span>Detail</span><select id="sQual"><option value="2">High</option><option value="1">Medium</option><option value="0">Low</option></select></label>
+        <label><span>Steer with the mouse</span><input id="sMouse" type="checkbox"></label>
+        <label><span>Invert climb and dive</span><input id="sInv" type="checkbox"></label>
+        <h3>Controls</h3><dl id="keys2"></dl></section>
+    </div>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
