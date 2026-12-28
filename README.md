@@ -1,6 +1,6 @@
 # Talon Coast
 
-You are an eagle. Glide, dive and steal fries over a neon beach city, fly through a thunderstorm, and find the one eagle who fits your nest.
+You are an eagle, and the whole city is your playground. Drop out of the sky like thunder, steal forty lunches at once, take tourists for a ride, paint the traffic, and find the one eagle who fits your nest.
 
 **[Play it in your browser](https://siddhakarora7-art.github.io/talon-coast/)**
 
@@ -11,13 +11,16 @@ You are an eagle. Glide, dive and steal fries over a neon beach city, fly throug
 | Key | What it does |
 | --- | --- |
 | W A S D or arrows | Up, down and turn |
-| Space | Fly faster, or take off |
-| Shift | Dive |
-| E | Swoop and grab |
-| X | Land |
+| Space | Rush, or take off |
+| Shift | Dive. Start high up for a thunder dive |
+| E | Steal things, lift people, let go |
+| F | Drop a splat |
 | Q | Barrel roll |
+| X | Land |
 | C | Eagle eye, slows time |
-| F, R, M, T | Screech, radio, map, pass time |
+| G, R, M, T | Screech, radio, map and upgrades, pass time |
+
+Everything risky fills your rush: thunder dives, close shaves, skimming the sea, splats. Burn it to go faster, keep the combo alive, and spend the money on upgrades. Pink hoops start dares with bronze, silver and gold medals.
 
 You can steer with the mouse instead: pick it on the title screen. On a phone, touch controls appear by themselves. Your progress is saved in your browser.
 

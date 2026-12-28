@@ -143,10 +143,12 @@ export function buildFlora(scene, solids) {
     const wood = [tube([V(4.6, -1.2, 3.4), V(4.5, 1.4, 3.1), V(3.6, 3.8, 2.6), V(2.6, 5.8, 1.6), V(0.6, 7.4, 0.6), V(-2.2, 8.3, -0.2)], 0.62, 0.10), tube([V(3.4, 4.2, 2.5), V(4.4, 5.8, 1.2), V(6.0, 7.0, -0.6), V(7.4, 7.6, -1.8)], 0.26, 0.06), tube([V(2.8, 5.5, 1.8), V(2.6, 7.2, 3.4), V(1.8, 8.4, 5.2)], 0.22, 0.05), tube([V(4.3, 2.4, 3.0), V(5.8, 3.8, 4.4), V(7.2, 4.8, 5.6)], 0.20, 0.05), tube([V(1.0, 7.2, 0.8), V(0.4, 8.8, -1.4), V(-0.4, 9.6, -3.2)], 0.17, 0.04)], y0 = heightAt(NEST.x, NEST.z);
     const m = new THREE.Mesh(merge(wood), propMat({ rough: 0.95 }, { fPars: 'varying vec3 vR;', vPars: 'varying vec3 vR;', vMain: 'vR = position;', fColor: 'diffuseColor.rgb *= 0.55 + 0.75 * texture2D(uNoiseTex, vec2((vR.x + vR.z) * 0.9, vR.y * 0.12)).g;' })); m.position.set(NEST.x, y0, NEST.z); m.castShadow = m.receiveShadow = true; scene.add(m);
     const pads = [[-2.4, 8.7, -0.2, 1.05], [-0.4, 9.0, 1.0, 0.95], [7.4, 8.0, -1.9, 1.0], [5.6, 7.7, -0.2, 0.8], [1.7, 8.9, 5.3, 1.0], [7.2, 5.3, 5.6, 0.8], [-0.4, 10.0, -3.2, 0.9], [1.4, 8.2, -0.6, 0.75], [3.6, 7.4, 3.6, 0.75]].map(([x, y, z, s], i) => ({ x: NEST.x + x, y: y0 + y, z: NEST.z + z, s, sy: s * 0.55, r: i * 1.3, c: [0.72, 0.86, 0.66] })); groups.push(new Scatter(scene, pads, [{ geo: cardTree('oak', 77, -1.1, 2.0, 11), mat: oakM.mat, depth: oakM.depth, dist: 900, cast: true }])); }
-  const grass = buildGrass(scene, 52000, 84, 0.58, 12); buildGrass(scene, 36000, 23, 0.30, 13);
+  const grass = buildGrass(scene, 52000, 84, 0.58, 12), tufts = buildGrass(scene, 36000, 23, 0.30, 13);
+  // No blades to draw over streets, sand and sea, or from high up
+  const lush = (x, z, r) => { for (let i = 0; i < 17; i++) { const a = i * 2.399, d = r * Math.sqrt(i / 16), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (heightAt(px, pz) > 3.8 && !inCity(px, pz, 0)) return true; } return false; };
 
   const fr = new THREE.Frustum(), M = new THREE.Matrix4(); let f = 0;
-  return { trees: oak.length + pine.length + palm.length, update(camera) { grass.position.set(0, 0, 0); if (f++ % 5) return; fr.setFromProjectionMatrix(M.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); for (const g of groups) g.update(camera.position, fr); this.detail?.update(camera.position, fr); }, grass };
+  return { trees: oak.length + pine.length + palm.length, update(camera) { grass.position.set(0, 0, 0); if (f++ % 5) return; { const F = U.uFocus.value, up = F.y - Math.max(0, heightAt(F.x, F.z)); grass.visible = up < 190 && lush(F.x, F.z, 84); tufts.visible = up < 60 && grass.visible && lush(F.x, F.z, 25); } fr.setFromProjectionMatrix(M.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); for (const g of groups) g.update(camera.position, fr); this.detail?.update(camera.position, fr); }, grass };
 }
 
 // A carpet of blades that wraps around the player, placed entirely on the GPU.

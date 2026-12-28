@@ -11,8 +11,8 @@ const V3 = THREE.Vector3, { nx, nz, pitch: PT, y: GY } = CITY, R = Math.random, 
 
 export const LOOT = {
   fries: { name: 'Fries', v: 15, food: 18 }, icecream: { name: 'Ice cream', v: 12, food: 14 }, hotdog: { name: 'Hot dog', v: 18, food: 22 },
-  phone: { name: 'Phone', v: 120 }, bag: { name: 'Designer bag', v: 180 }, hat: { name: 'Sun hat', v: 45 }, watch: { name: 'Gold watch', v: 320 },
-  fish: { name: 'Mackerel', v: 25, food: 40 }, rabbit: { name: 'Rabbit', v: 20, food: 50 }, parcel: { name: 'Courier case', v: 600 }, egg: { name: 'The Golden Egg', v: 5000 }, lock: { name: 'The rope', v: 0 }, stick: { name: 'A very good stick', v: 0 },
+  phone: { name: 'Phone', v: 60 }, bag: { name: 'Designer bag', v: 80 }, hat: { name: 'Sun hat', v: 30 }, watch: { name: 'Gold watch', v: 140 },
+  fish: { name: 'Mackerel', v: 25, food: 40 }, rabbit: { name: 'Rabbit', v: 20, food: 50 }, parcel: { name: 'Courier case', v: 600 }, egg: { name: 'The Golden Egg', v: 5000 }, lock: { name: 'The rope', v: 0 }, person: { name: 'Passenger', v: 0 }, stick: { name: 'A very good stick', v: 0 },
 };
 const itemGeo = () => ({
   fries: merge([box(0.13, 0.17, 0.07, 0, 0, 0, 0xd7281f), ...[-0.045, -0.015, 0.015, 0.045].flatMap((x, i) => [box(0.018, 0.17, 0.018, x, 0.10 + (i % 2) * 0.02, 0.015, 0xffc93a), box(0.018, 0.17, 0.018, x + 0.01, 0.09, -0.015, 0xf3b52c)])]),
@@ -27,6 +27,7 @@ const itemGeo = () => ({
   parcel: merge([box(0.46, 0.32, 0.14, 0, 0, 0, 0xffc02e, 0.25), box(0.48, 0.03, 0.15, 0, 0.02, 0, 0x4b3510), box(0.14, 0.04, 0.05, 0, 0.19, 0, 0x4b3510)]),
   lock: merge([{ g: new THREE.TorusKnotGeometry(0.075, 0.026, 90, 8, 2, 3), c: 0xffb41f, e: 0.45 }]),
   stick: merge([cyl(0.018, 0.026, 0.95, 0, 0, 0, 0x8a6238, 0, 7), { g: new THREE.CylinderGeometry(0.008, 0.014, 0.30, 6), c: 0x7a5530, m: new THREE.Matrix4().makeRotationZ(-0.8).setPosition(0.10, 0.16, 0) }, { g: new THREE.CylinderGeometry(0.007, 0.012, 0.24, 6), c: 0x94703f, m: new THREE.Matrix4().makeRotationZ(0.9).setPosition(-0.09, -0.10, 0) }].map((q) => ({ ...q, m: new THREE.Matrix4().makeRotationZ(Math.PI / 2).multiply(q.m || new THREE.Matrix4()) }))),
+  splat: merge([{ g: new THREE.SphereGeometry(0.10, 10, 8).scale(1, 1.5, 1), c: 0xf3f1e6 }, { g: new THREE.SphereGeometry(0.05, 8, 6).translate(0.05, 0.10, 0.03), c: 0x8b8c7c }]),
   egg: merge([{ g: new THREE.SphereGeometry(0.26, 26, 20).scale(1, 1.32, 1), c: 0xffb51f, e: 0.22 }]),
 });
 
@@ -54,7 +55,8 @@ export class Life {
     const env = new THREE.SphereGeometry(9, 28, 20), ep = env.attributes.position; for (let i = 0; i < ep.count; i++) { const y = ep.getY(i); if (y < 0) { const k = 1 - (-y / 9) ** 1.6 * 0.72; ep.setX(i, ep.getX(i) * k); ep.setZ(i, ep.getZ(i) * k); ep.setY(i, y * 1.35); } } env.computeVertexNormals(); this.balloons = [[0xe8412f, 0xffd36b], [0x1f9e94, 0xfdf3df], [0xf26aa0, 0x5a2ea6], [0xffa51f, 0xd8352a]].map(([a, b], i) => { const g = merge([{ g: env.clone(), c: a }, box(1.7, 1.3, 1.7, 0, -16.5, 0, 0x8d5f34), ...[[-1, -1], [1, 1], [1, -1], [-1, 1]].map(([x, z]) => cyl(0.03, 0.03, 4.4, x * 0.9, -13.8, z * 0.9, 0x222222, 0, 4))]), C = g.attributes.color, P = g.attributes.position, c = new THREE.Color(b); for (let k = 0; k < env.attributes.position.count; k++) if (Math.floor(((Math.atan2(P.getZ(k), P.getX(k)) + Math.PI) / TAU) * 16 + 0.01) % 2) C.setXYZ(k, c.r, c.g, c.b); const m = new THREE.Mesh(g, propMat({ rough: 0.7, side: THREE.DoubleSide }, { defines: { TRANSLUCENT: '0.5' } })); m.castShadow = true; m.userData = { x: 1180 + i * 170, z: 500 + i * 260 - (i % 2) * 700, y: 260 + i * 38, i }; scene.add(m); return m; });
     const rot = (x, z) => [cyl(0.30, 0.30, 0.015, x, 0.12, z, 0x30353a, 0, 14), cyl(0.03, 0.03, 0.12, x, 0.06, z, 0x888888, 0, 6), box(0.05, 0.04, 0.46, x / 2, 0.02, z / 2, 0x22262a, 0, Math.atan2(x, z))];
     this.courierM = im(merge([box(0.4, 0.14, 0.5, 0, 0, 0, 0xffa61f), box(0.1, 0.05, 0.05, 0, 0.1, 0, 0x7dff9e, 2), ...rot(0.42, 0.42), ...rot(-0.42, 0.42), ...rot(0.42, -0.42), ...rot(-0.42, -0.42)]), 4, propMat({ glow: 6, night: 0 })); this.couriers = [];
-    // Rival falcon
+    // Party parachutes for passengers on their way down
+    const dome = new THREE.SphereGeometry(1.9, 16, 7, 0, TAU, 0, 1.25).scale(1, 0.72, 1), da = merge([{ g: dome, c: 0xff5d4a }, ...[0, 1, 2, 3, 4, 5].map((k) => { const a = (k / 6) * TAU; return { g: new THREE.CylinderGeometry(0.012, 0.012, 2.5, 4), c: 0xf4efe2, m: new THREE.Matrix4().compose(new V3(Math.cos(a) * 0.9, -0.55, Math.sin(a) * 0.9), new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), new V3(Math.cos(a) * 1.75, 2.0, Math.sin(a) * 1.75).normalize()), new V3(1, 1, 1)) }; })]), dc = da.attributes.color, dp = da.attributes.position, w = new THREE.Color(0xfff3dc); for (let k = 0; k < dome.attributes.position.count; k++) if (Math.floor(((Math.atan2(dp.getZ(k), dp.getX(k)) + Math.PI) / TAU) * 8 + 0.01) % 2) dc.setXYZ(k, w.r, w.g, w.b); this.chuteM = im(da, 8, propMat({ rough: 0.8, side: THREE.DoubleSide })); this.chutes = 0;
     this.solidsBuf = new V3(); this.near = new V3();
   }
 
@@ -66,7 +68,7 @@ export class Life {
   }
   carPos(c) { const y = GY + 0.02; if (c.vert) c.p.set(roadX(c.line) - c.dir * c.lane, y, c.s); else c.p.set(c.s, y, roadZ(c.line) + c.dir * c.lane); }
   placePed(p, f) {
-    p.panic = 0; p.item = R() < 0.62 ? pick(['fries', 'icecream', 'hotdog', 'phone', 'phone', 'bag', 'bag', 'hat', 'watch']) : null; p.v = rr(0.9, 1.6);
+    p.panic = p.joy = p.jump = p.mess = 0; p.y = null; p.chute = false; p.item = R() < 0.62 ? pick(['fries', 'icecream', 'hotdog', 'phone', 'phone', 'bag', 'bag', 'hat', 'watch']) : null; p.v = rr(0.9, 1.6);
     const beach = f.x < -820 && R() < 0.45, pier = f.x < -880 && Math.abs(f.z - 165) < 330 && R() < 0.35; const far = () => p.p.distanceTo(f) > (this.first ? 0 : 70);
     for (let t = 0; t < 8; t++) {
       if (pier) { p.mode = 'free'; p.box = [-1310, 157, -1005, 173]; p.p.set(rr(-1310, -1005), 6.42, rr(157, 173)); p.y = 6.42; } else if (beach) { const z = clamp(f.z + rr(-230, 230), -1440, 1140); p.mode = 'free'; p.box = [-1034, z - 40, -975, z + 40]; p.p.set(rr(-1030, -975), 0, z); p.y = null; } else { const i = Math.floor((f.x - CITY.x0) / PT + rr(-2.2, 2.2)), j = Math.floor((f.z - CITY.z0) / PT + rr(-2.2, 2.2)); if (!districtOf(i, j)) continue; p.mode = 'walk'; p.bi = i; p.bj = j; p.s = R() * 4; p.dir = R() < 0.5 ? 1 : -1; p.off = rr(10.2, 13); this.pedPos(p); }
@@ -74,6 +76,21 @@ export class Life {
     } p.dead = true;
   }
   pedPos(p) { const L = PT - p.off * 2, x = roadX(p.bi) + p.off, z = roadZ(p.bj) + p.off, k = Math.floor(p.s) % 4, t = (p.s % 1) * L; if (k === 0) p.p.set(x + t, GY, z); else if (k === 1) p.p.set(x + L, GY, z + t); else if (k === 2) p.p.set(x + L - t, GY, z + L); else p.p.set(x, GY, z + L - t); p.a = [Math.PI / 2, 0, -Math.PI / 2, Math.PI][k] + (p.dir < 0 ? Math.PI : 0); }
+
+  /** A crowd with its hands full, all in one place on the sand */
+  party(x, z, n) { for (let i = 0; i < n; i++) { const p = this.peds[i], a = i * 2.399, r = 3.2 * Math.sqrt(i + 0.6); p.mode = 'free'; p.dead = false; p.y = null; p.panic = p.joy = p.jump = p.mess = 0; p.chute = false; p.v = rr(0.9, 1.5); p.box = [x - 21, z - 24, x + 21, z + 24]; p.p.set(x + Math.cos(a) * r, 0, z + Math.sin(a) * r); p.p.y = heightAt(p.p.x, p.p.z); p.a = p.ra = a + Math.PI; p.item = pick(['fries', 'icecream', 'hotdog', 'fries', 'hotdog', 'phone', 'hat', 'bag']); } }
+
+  /** Somebody in the eagle's feet, or on the way down under a parachute */
+  ride(p, dt, pl, game) {
+    const { o } = this, sc = 0.90 + ((p.i * 7) % 11) * 0.014; p.ph = (p.ph + dt * 15) % (Math.PI * 200); p.amp = p.run = p.ov = 1; let rx = 0, rz = 0; p.air += dt;
+    if (p.mode === 'held') { const s = Math.sin(pl.yaw), c = Math.cos(pl.yaw); p.p.set(pl.pos.x - s * 0.12, pl.pos.y - 0.42 - 1.62 * sc, pl.pos.z - c * 0.12); p.ra = pl.yaw; rx = clamp(pl.speed / 90) * 0.75 + Math.sin(this.t * 7) * 0.08; rz = -pl.bank * 0.6 + Math.sin(this.t * 5) * 0.12; p.p.x -= Math.sin(p.ra) * Math.sin(rx) * 1.5; p.p.z -= Math.cos(p.ra) * Math.sin(rx) * 1.5; p.p.y += (1 - Math.cos(rx)) * 1.5; p.a = p.ra; }
+    else {
+      const v = p.vel, open = p.air > 0.7 && p.p.y - Math.max(0, heightAt(p.p.x, p.p.z)) > 3; if (open || p.chute) { p.chute = true; v.x *= Math.exp(-1.1 * dt); v.z *= Math.exp(-1.1 * dt); v.y += (-15 - v.y) * (1 - Math.exp(-2.6 * dt)); rz = Math.sin(this.t * 2.4 + p.i) * 0.22; } else { v.y -= 16 * dt; rx = p.air * 3; }
+      if (this.solids.inside(p.p.x + v.x * dt, p.p.y + 1.6, p.p.z + v.z * dt, 0.3)) { v.x *= -0.5; v.z *= -0.5; } p.p.addScaledVector(v, dt); const f = this.solids.floor(p.p.x, p.p.z, p.p.y + 0.8); if (p.p.y <= f + 0.05) { const sea = f < 0.05 && heightAt(p.p.x, p.p.z) < -0.6, r = f > 7 ? 1.5 : 4; p.p.y = p.y = sea ? -0.95 : f; p.mode = 'free'; p.box = [p.p.x - r, p.p.z - r, p.p.x + r, p.p.z + r]; p.panic = 0; p.chute = false; p.item = null; game.play.landed(p, sea); }
+      if (p.chute && this.chutes < 8) { o.position.set(p.p.x + Math.sin(rz) * 3.0, p.p.y + 3.5, p.p.z); o.rotation.set(0, p.i, rz * -1); o.scale.setScalar(Math.min(1, (p.air - 0.6) * 3)); o.updateMatrix(); this.chuteM.setMatrixAt(this.chutes++, o.matrix); }
+    }
+    o.position.copy(p.p); o.rotation.set(rx, p.ra, rz, 'YXZ'); o.scale.setScalar(sc); o.updateMatrix(); this.pM.setMatrixAt(p.i, o.matrix); this.crowd.anim.setXYZW(p.i, p.ph, 1, 1, 0); this.crowd.pose.setXYZ(p.i, 0, 0.2, 1);
+  }
 
   scare(at, r) { for (const p of this.peds) if (!p.dead && p.p.distanceTo(at) < r) p.panic = Math.max(p.panic, rr(3, 6)); for (const g of this.gulls) { const d = g.p.distanceTo(at); if (d < r * 1.6) g.ov.add(this.near.copy(g.p).sub(at).setY(4).normalize().multiplyScalar(26 * (1 - d / (r * 1.6)))); } for (const q of this.rabbits) if (q.p.distanceTo(at) < r) q.flee = 4; }
 
@@ -87,7 +104,7 @@ export class Life {
         l.sort((a, b) => (b.s - a.s) * a.dir); let ahead = null;
         for (const c of l) {
           const base = c.vert ? CITY.z0 : CITY.x0, end = c.vert ? CITY.z1 : CITY.x1, q = (c.s - base) / PT, nj = c.dir > 0 ? Math.ceil(q - 0.115) : Math.floor(q + 0.115), stop = base + nj * PT - c.dir * 13, ds = (stop - c.s) * c.dir, gp = (T + (c.vert ? c.line : nj) * 1.3) % 22, green = c.vert ? gp < 9.5 : gp > 11 && gp < 20.5;
-          let want = c.max; if (!green && ds > -1 && ds < 34) want = Math.min(want, Math.max(0, ds - 0.5) * 0.75); if (ahead) { const g = (ahead.s - c.s) * c.dir - 6.5; if (g < 26) want = Math.min(want, Math.max(0, g) * 0.8); } const v0 = c.v; c.v = want < c.v ? Math.max(want, c.v - 13 * dt) : Math.min(want, c.v + 4.5 * dt); c.nod = damp(c.nod || 0, clamp((v0 - c.v) / Math.max(dt, 0.004), -5, 13) * 0.0035, 5, dt); c.s += c.v * c.dir * dt; if ((c.dir > 0 && c.s > end + 8) || (c.dir < 0 && c.s < base - 8)) { c.dead = true; continue; } this.carPos(c); ahead = c;
+          let want = c.max; if (c.stun > 0) { c.stun -= dt; want = 0; if (R() < dt * 0.5) game.audio.honk(c.p); } if (!green && ds > -1 && ds < 34) want = Math.min(want, Math.max(0, ds - 0.5) * 0.75); if (ahead) { const g = (ahead.s - c.s) * c.dir - 6.5; if (g < 26) want = Math.min(want, Math.max(0, g) * 0.8); } const v0 = c.v; c.v = want < c.v ? Math.max(want, c.v - 13 * dt) : Math.min(want, c.v + 4.5 * dt); c.nod = damp(c.nod || 0, clamp((v0 - c.v) / Math.max(dt, 0.004), -5, 13) * 0.0035, 5, dt); c.s += c.v * c.dir * dt; if ((c.dir > 0 && c.s > end + 8) || (c.dir < 0 && c.s < base - 8)) { c.dead = true; continue; } this.carPos(c); ahead = c;
           o.position.copy(c.p); o.rotation.set(c.nod + Math.sin(c.s * 0.9) * 0.0012 * Math.min(1, c.v / 8), c.vert ? (c.dir > 0 ? 0 : Math.PI) : c.dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0, 'YXZ'); o.scale.setScalar(1); o.updateMatrix(); let lod = c.k * 2 + (c.p.distanceTo(f) < 55 ? 0 : 1); if (lod % 2 === 0 && n[lod] >= 60) lod++; const m = this.carM[lod]; if (n[lod] < m.instanceMatrix.count) { m.setMatrixAt(n[lod], o.matrix); m.setColorAt(n[lod]++, c.c); }
         }
       }
@@ -96,20 +113,21 @@ export class Life {
 
     const cnt = {}; const put = (kind, x, y, z, ry = 0, s = 1, rx = 0, rz = 0) => { const m = this.items[kind], k = (cnt[kind] = (cnt[kind] || 0) + 1) - 1; if (k >= 280) return; o.position.set(x, y, z); o.rotation.set(rx, ry, rz, 'YXZ'); o.scale.setScalar(s); o.updateMatrix(); m.setMatrixAt(k, o.matrix); }; this.put = put;
     // Walkers
-    for (const p of this.peds) {
+    this.chutes = 0; for (const p of this.peds) {
       if (p.dead) { if (cityD < 260 && (this.first || R() < 0.25)) this.placePed(p, f); if (p.dead) { o.position.set(0, -90, 0); o.scale.setScalar(0.001); o.updateMatrix(); this.pM.setMatrixAt(p.i, o.matrix); continue; } }
-      const d = p.p.distanceTo(f); if (d > 330) { p.dead = true; continue; }
+      if (p.mode === 'held' || p.mode === 'fall') { this.ride(p, dt, pl, game); continue; }
+      const d = p.p.distanceTo(f); if (Math.hypot(p.p.x - f.x, p.p.z - f.z) > 330 || d > 620) { p.dead = true; continue; } p.joy = Math.max(0, (p.joy || 0) - dt); p.jump = Math.max(0, (p.jump || 0) - dt);
       if (low && d < 15 && pl.speed > 14 && !pl.perched) p.panic = Math.max(p.panic, 3.5); p.panic = Math.max(0, p.panic - dt); const run = p.panic > 0, idle = !run && p.mode === 'free' && p.i % 3 === 0, v = p.v * (run ? 3.1 : 1), ease = (k) => 1 - Math.exp(-k * dt);
-      p.amp += ((idle ? 0 : 1) - p.amp) * ease(6); p.run += ((run ? 1 : 0) - p.run) * ease(5); p.ov += ((run && p.i % 4 === 0 && d < 30 ? 1 : 0) - p.ov) * ease(7); p.ph = (p.ph + cadence(v, p.run) * dt * (p.amp > 0.03 ? 1 : 0)) % (Math.PI * 200);
+      p.amp += ((idle ? 0 : 1) - p.amp) * ease(6); p.run += ((run ? 1 : 0) - p.run) * ease(5); p.ov += (((run && p.i % 4 === 0 && d < 30) || p.joy > 0 ? 1 : 0) - p.ov) * ease(7); p.ph = (p.ph + cadence(v, p.run) * dt * (p.amp > 0.03 ? 1 : 0)) % (Math.PI * 200);
       if (p.mode === 'walk') { p.s = (p.s + (p.dir * v * dt) / (PT - p.off * 2) + 4) % 4; this.pedPos(p); } else { if (run) { const a = Math.atan2(p.p.x - f.x, p.p.z - f.z); p.a += wrapAngle(a - p.a) * Math.min(1, dt * 5); } else if (R() < dt * 0.25) p.a += rr(-1.4, 1.4); if (!idle) { p.p.x += Math.sin(p.ra) * v * p.amp * dt; p.p.z += Math.cos(p.ra) * v * p.amp * dt; } const b = p.box; if (p.p.x < b[0] || p.p.x > b[2] || p.p.z < b[1] || p.p.z > b[3]) { p.p.x = clamp(p.p.x, b[0], b[2]); p.p.z = clamp(p.p.z, b[1], b[3]); p.a += Math.PI * rr(0.7, 1.3); } p.p.y = p.y ?? heightAt(p.p.x, p.p.z); }
       p.ra = wrapAngle(p.ra + wrapAngle(p.a - p.ra) * ease(run ? 9 : 4.5));
       // Heads: watch the eagle when it is close, the phone when it is not, or just look about
       { const dx = f.x - p.p.x, dz = f.z - p.p.z, see = d < 55 && !pl.perched ? 1 : d < 14 ? 1 : 0, ty = see ? clamp(wrapAngle(Math.atan2(dx, dz) - p.ra), -1.15, 1.15) : Math.sin(T * 0.5 + p.i * 2.1) * Math.sin(T * 0.23 + p.i) * 0.7, tp = see ? clamp(Math.atan2(f.y - p.p.y - 1.6, Math.hypot(dx, dz)), -0.4, 0.75) : p.item === 'phone' ? -0.42 : 0; p.hy += (ty - p.hy) * ease(5); p.hp += (tp - p.hp) * ease(5); }
       const hat = p.item === 'hat', hold = !p.item || hat ? 0 : p.item === 'bag' ? 2 : 1, sc = 0.90 + ((p.i * 7) % 11) * 0.014;
-      o.position.copy(p.p); o.rotation.set(0, p.ra, 0); o.scale.setScalar(sc); o.updateMatrix(); this.pM.setMatrixAt(p.i, o.matrix); this.crowd.anim.setXYZW(p.i, p.ph, p.amp, p.run, hold); this.crowd.pose.setXYZ(p.i, p.hy, hat ? 0 : p.hp, p.ov);
-      if (p.item) { const s = Math.sin(p.ra), c = Math.cos(p.ra), h = anchor(p.ph, p.amp, p.run, hold, p.ov, hat, this.hand), up = hat ? 0 : hold === 2 ? -0.045 : 0.07, x = p.p.x + (c * h.x + s * h.z) * sc, z = p.p.z + (-s * h.x + c * h.z) * sc, y = h.y * sc + up; put(p.item, x, p.p.y + y, z, p.ra, hat ? 0.92 : hold === 2 ? 0.74 : 1.1); if (d < 130) this.grab.push({ kind: p.item, x, y: p.p.y + y, z, d, src: p, take: () => { p.item = null; p.panic = 7; } }); }
+      o.position.copy(p.p); o.position.y += Math.sin(clamp((p.jump || 0) / 0.55) * Math.PI) * 1.1 + (p.joy > 0 ? Math.abs(Math.sin(p.joy * 7)) * 0.3 : 0); o.rotation.set(0, p.ra, 0); o.scale.setScalar(sc); o.updateMatrix(); this.pM.setMatrixAt(p.i, o.matrix); this.crowd.anim.setXYZW(p.i, p.ph, p.amp, p.run, hold); this.crowd.pose.setXYZ(p.i, p.hy, hat ? 0 : p.hp, p.ov);
+      if (p.item) { const s = Math.sin(p.ra), c = Math.cos(p.ra), h = anchor(p.ph, p.amp, p.run, hold, p.ov, hat, this.hand), up = hat ? 0 : hold === 2 ? -0.045 : 0.07, x = p.p.x + (c * h.x + s * h.z) * sc, z = p.p.z + (-s * h.x + c * h.z) * sc, y = h.y * sc + up; put(p.item, x, p.p.y + y, z, p.ra, hat ? 0.92 : hold === 2 ? 0.74 : 1.1); if (d < 130) this.grab.push({ kind: p.item, x, y: p.p.y + y, z, d, src: p, take: () => { p.item = null; p.panic = 7; } }); } else if (d < 80 && !(p.joy > 0) && p.p.y > -0.5) this.grab.push({ kind: 'person', x: p.p.x, y: p.p.y + 1.7, z: p.p.z, d, src: p, r: 2.6, take: () => {} });
     }
-    this.crowd.flush(f);
+    this.chuteM.count = this.chutes; this.chuteM.instanceMatrix.needsUpdate = true; this.crowd.flush(f);
 
     // Fish
     const sea = heightAt(f.x, f.z) < 2 || f.x < -900; for (const q of this.fish) {
@@ -125,12 +143,12 @@ export class Life {
     // Gulls
     this.gulls.forEach((g, i) => { g.a += g.s * dt; g.ov.multiplyScalar(Math.exp(-dt * 0.8)); g.off.addScaledVector(g.ov, dt).multiplyScalar(Math.exp(-dt * 0.16)); const x = g.c.x + Math.cos(g.a) * g.r + g.off.x, z = g.c.z + Math.sin(g.a) * g.r * 0.8 + g.off.z, y = g.c.y + g.h + Math.sin(T * 0.4 + g.ph) * 4 + g.off.y; o.position.set(x, y, z); o.rotation.set(0, Math.atan2(x - g.p.x, z - g.p.z), 0.35, 'YXZ'); o.scale.setScalar(1.7); o.updateMatrix(); this.gM.setMatrixAt(i, o.matrix); g.p.set(x, y, z); g.ph += dt * (g.ov.length() > 2 ? 17 : 5 + 4 * Math.sin(T * 0.6 + i)); this.gA.setX(i, g.ph); }); this.gM.instanceMatrix.needsUpdate = this.gA.needsUpdate = true;
     // Boats
-    this.boats.forEach((b, i) => { b.a += (b.s / b.r) * dt; const x = b.cx + Math.cos(b.a) * b.r, z = b.cz + Math.sin(b.a) * b.r; o.position.set(x, 0.35 + Math.sin(T * 0.9 + i) * 0.22, z); o.rotation.set(Math.sin(T * 0.8 + i) * 0.03 - b.s * 0.006, -b.a, Math.sin(T * 0.7 + i * 2) * 0.05, 'YXZ'); o.scale.setScalar(1.15); o.updateMatrix(); this.boatM.setMatrixAt(i, o.matrix); if (b.s > 3 && Math.hypot(x - f.x, z - f.z) < 420 && R() < dt * 22) { this.near.set(x + Math.sin(b.a) * 6, 0.3, z - Math.cos(b.a) * 6); this.fx.emit(this.near, this.solidsBuf.set(rr(-1, 1), 0.6, rr(-1, 1)), { life: 3.2, s0: 0.7, s1: 3.2, a: 0.38, drag: 1.4, g: 0.35 }); } }); this.boatM.count = this.boats.length; this.boatM.instanceMatrix.needsUpdate = true;
+    this.boats.forEach((b, i) => { b.a += (b.s / b.r) * dt; const x = b.cx + Math.cos(b.a) * b.r, z = b.cz + Math.sin(b.a) * b.r; b.x = x; b.z = z; b.h = -b.a; o.position.set(x, 0.35 + Math.sin(T * 0.9 + i) * 0.22, z); o.rotation.set(Math.sin(T * 0.8 + i) * 0.03 - b.s * 0.006, -b.a, Math.sin(T * 0.7 + i * 2) * 0.05, 'YXZ'); o.scale.setScalar(1.15); o.updateMatrix(); this.boatM.setMatrixAt(i, o.matrix); if (b.s > 3 && Math.hypot(x - f.x, z - f.z) < 420 && R() < dt * 22) { this.near.set(x + Math.sin(b.a) * 6, 0.3, z - Math.cos(b.a) * 6); this.fx.emit(this.near, this.solidsBuf.set(rr(-1, 1), 0.6, rr(-1, 1)), { life: 3.2, s0: 0.7, s1: 3.2, a: 0.38, drag: 1.4, g: 0.35 }); } }); this.boatM.count = this.boats.length; this.boatM.instanceMatrix.needsUpdate = true;
     for (const b of this.balloons) { const u = b.userData; b.position.set(u.x + Math.sin(T * 0.012 + u.i * 2) * 260, u.y + Math.sin(T * 0.05 + u.i) * 26, u.z + Math.cos(T * 0.010 + u.i) * 260); b.rotation.y = T * 0.03 + u.i; }
 
     this.courierUpdate(dt, pl);
     for (const e of game.extraLoot || []) { if (e.dead) continue; put(e.kind, e.x, e.y + Math.sin(T * 2) * 0.12, e.z, T * 1.2, e.s || 1.6); this.grab.push({ kind: e.kind, x: e.x, y: e.y, z: e.z, d: Math.hypot(e.x - f.x, e.y - f.y, e.z - f.z), src: e, r: e.r, take: () => { e.dead = true; } }); }
-    for (const k in this.items) { const m = this.items[k]; m.count = Math.min(280, cnt[k] || 0); m.instanceMatrix.needsUpdate = true; }
+    game.play?.draw(put, dt); for (const k in this.items) { const m = this.items[k]; m.count = Math.min(280, cnt[k] || 0); m.instanceMatrix.needsUpdate = true; }
   }
 
   addCourier(path, speed) { const c = { path, i: 1, p: path[0].clone(), v: new V3(), speed, has: true }; this.couriers.push(c); return c; }

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Talon Coast</title>
-<meta name="claude:search" content="An open-world 3D flying game in the browser. You play a bald eagle over a neon beach city with mountains, ocean and a day and night cycle: glide, dive, steal snacks, race other birds, fly through a thunderstorm, and meet three other eagles in a love story told with cutscenes and choices, ending in the talon-lock fall with your soulmate. Also known as an eagle simulator, bird flight game, eagle romance or open-world game for eagles.">
-<meta name="description" content="You are an eagle. Glide, dive and steal fries over a neon beach city, fly through a thunderstorm, and find the one eagle who fits your nest.">
+<meta name="claude:search" content="An open-world 3D flying game in the browser. You play a bald eagle over a neon beach city with mountains, ocean and a day and night cycle: thunder-dive into crowds, steal snacks, carry tourists, splat cars, chain combos, take on timed dares, buy upgrades, race other birds, fly through a thunderstorm, and meet three other eagles in a love story told with cutscenes and choices, ending in the talon-lock fall with your soulmate. Also known as an eagle simulator, bird flight game, eagle romance or open-world game for eagles.">
+<meta name="description" content="You are an eagle. Dive like thunder, steal forty lunches at once, take tourists flying, splat the traffic, and find the one eagle who fits your nest.">
 <meta property="og:title" content="Talon Coast">
-<meta property="og:description" content="A love story with feathers, thunder and stolen fries. Play it in your browser.">
+<meta property="og:description" content="Dive like thunder. Steal everything. Fall in love. Play it in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://siddhakarora7-art.github.io/talon-coast/">
 <meta property="og:image" content="https://siddhakarora7-art.github.io/talon-coast/cover.jpg">
@@ -26,6 +26,9 @@
   <div id="purse"><div id="cash">$0</div><div id="carry"></div></div>
   <div id="air"><div><b id="spd">0</b> km/h</div><div><b id="alt">0</b> m</div><div id="clock"></div></div>
   <div id="place"></div><div id="radio"></div>
+  <div id="rush"><span>Rush</span><i><b id="rushBar"></b></i></div>
+  <div id="combo"><b id="comboX"></b><div><span id="comboPot"></span><small id="comboName"></small><i><b id="comboBar"></b></i></div></div>
+  <div id="timer"></div><div id="news"><b>Coast News</b><span></span></div><div id="dareTag"><i>!</i><span></span></div>
   <div id="feed"></div><div id="says"></div><div id="hint"></div>
   <div id="mark"><i></i><span></span></div><div id="lock"><span></span></div>
   <div id="banner"><b></b><span></span></div>
@@ -33,20 +36,21 @@
 
 <div id="choose" role="group" aria-label="What do you say?" hidden></div>
 <button id="skip" class="plain">Skip</button>
+<button id="again" hidden>Go again<kbd>Enter</kbd></button>
 
 <div id="touch">
   <div id="stick"><i></i></div>
-  <button id="tFlap">Fast</button><button id="tGrab">Grab</button><button id="tDive">Dive</button><button id="tRoll">Roll</button><button id="tLand">Land</button><button id="tMenu" aria-label="Menu">Menu</button>
+  <button id="tFlap">Fast</button><button id="tGrab">Grab</button><button id="tDive">Dive</button><button id="tRoll">Roll</button><button id="tLand">Land</button><button id="tSplat">Splat</button><button id="tMenu" aria-label="Menu">Menu</button>
 </div>
 
 <main id="title">
   <div class="card">
     <h1>Talon Coast</h1>
-    <p id="tag">A love story with feathers, thunder and stolen fries.</p>
+    <p id="tag">Dive like thunder. Steal everything. Fall in love.</p>
     <div class="row"><button id="play" disabled>Waking the city</button><button id="fresh" class="plain" hidden>Start over</button></div>
     <fieldset id="steer"><legend>Steer with</legend><label><input type="radio" name="steer" id="byKeys" checked><span>Keys</span></label><label><input type="radio" name="steer" id="byMouse"><span>Mouse</span></label></fieldset>
     <dl id="keys"></dl>
-    <p id="thumbs">Left thumb steers. Tap Grab to swoop, Land to land, and drag anywhere else to look around.</p>
+    <p id="thumbs">Left thumb steers. Hold Dive from high up for a thunder dive. Tap Grab to steal, Splat to splat, and hold Fast to burn your rush.</p>
   </div>
 </main>
 
@@ -56,6 +60,7 @@
     <div class="cols">
       <section><h3>Map</h3><canvas id="big" width="900" height="900"></canvas><p>Click the map to set a waypoint. Click the marker again to clear it.</p></section>
       <section><h3>Eagles you have met</h3><div id="flock"></div>
+        <h3>Upgrades <span id="wallet"></span></h3><div id="ups"></div>
         <h3>Plumage</h3><div id="skins"></div>
         <h3>Settings</h3>
         <label><span>Sound</span><input id="sVol" type="range" min="0" max="1" step="0.05"></label>

@@ -6,11 +6,11 @@ import { districtOf, roadX, roadZ } from './city.js';
 import { clamp, TAU } from './util.js';
 const $ = (id) => document.getElementById(id);
 export const TINT = { Mags: '#ffc53d', River: '#3fe0cd', Sol: '#ffa552', Juno: '#ff9cc0' }, BLIP = { river: ['#3fe0cd', 'R'], sol: ['#ffa552', 'S'], juno: ['#ff9cc0', 'J'] };
-export const KEYS = [['W A S D', 'Up, down and turn'], ['Space', 'Fly faster, or take off'], ['Shift', 'Dive'], ['E', 'Swoop and grab'], ['X', 'Land'], ['Q', 'Barrel roll'], ['C', 'Eagle eye, slows time'], ['F R M T', 'Screech, radio, map, pass time']];
+export const KEYS = [['W A S D', 'Up, down and turn'], ['Space', 'Rush, or take off'], ['Shift', 'Dive. Start high for a thunder dive'], ['E', 'Steal things, lift people, let go'], ['F', 'Drop a splat'], ['Q', 'Barrel roll'], ['X', 'Land'], ['C', 'Eagle eye, slows time'], ['G R M T', 'Screech, radio, map, pass time']];
 
 export class Hud {
   // The controls list, written for whichever way of steering is on
-  keys(mouse) { const L = mouse ? [['Mouse', 'Point where you want to go'], KEYS[1], KEYS[2], ['Click', 'Swoop and grab'], ...KEYS.slice(4)] : KEYS, h = L.map(([a, b]) => `<dt>${a.split(' ').map((q) => `<kbd>${q}</kbd>`).join('')}</dt><dd>${b}</dd>`).join(''); $('keys').innerHTML = h; $('keys2').innerHTML = h; }
+  keys(mouse) { const L = mouse ? [['Mouse', 'Point where you want to go'], KEYS[1], KEYS[2], ['Click', 'Steal things, lift people, let go'], ['Right-click', 'Drop a splat'], ...KEYS.slice(5)] : KEYS, draw = (l) => l.map(([a, b]) => `<dt>${(a === 'Right-click' ? [a] : a.split(' ')).map((q) => `<kbd>${q}</kbd>`).join('')}</dt><dd>${b}</dd>`).join(''); $('keys').innerHTML = draw(L.slice(0, 5)); $('keys2').innerHTML = draw(L); }
 
   constructor() {
     this.el = {}; for (const id of ['mini', 'jobName', 'jobText', 'cash', 'carry', 'spd', 'alt', 'clock', 'place', 'radio', 'feed', 'says', 'hint', 'mark', 'lock', 'banner', 'big']) this.el[id] = $(id);
@@ -23,7 +23,7 @@ export class Hud {
     x.putImageData(im, 0, 0); const q = (w) => (w + HALF) / s, C = { downtown: '#5e4c5e', midtown: '#7b6468', shore: '#e98f8a', roost: '#b0917a', park: '#7d9a4c', harbor: '#8a7f78' }; for (let i = 0; i < CITY.nx; i++) for (let j = 0; j < CITY.nz; j++) { x.fillStyle = C[districtOf(i, j)]; x.fillRect(q(roadX(i)), q(roadZ(j)), 110 / s, 110 / s); } x.strokeStyle = '#f7e3bd'; x.lineWidth = 1.5; x.beginPath(); for (let i = 0; i <= CITY.nx; i++) { x.moveTo(q(roadX(i)), q(CITY.z0)); x.lineTo(q(roadX(i)), q(CITY.z1)); } for (let j = 0; j <= CITY.nz; j++) { x.moveTo(q(CITY.x0), q(roadZ(j))); x.lineTo(q(CITY.x1), q(roadZ(j))); } x.moveTo(q(-1000), q(-1300)); x.lineTo(q(-1960), q(-1300)); x.moveTo(q(-1000), q(165)); x.lineTo(q(-1330), q(165)); x.stroke(); this.map = cv; this.ms = s;
   }
   set(id, v) { if (this.txt[id] !== v) { this.txt[id] = v; this.el[id].textContent = v; } }
-  feed(t, k = '') { const d = document.createElement('div'); d.className = k; d.textContent = t; this.el.feed.append(d); while (this.el.feed.children.length > 4) this.el.feed.firstChild.remove(); setTimeout(() => d.remove(), 2000); }
+  feed(t, k = '') { const d = document.createElement('div'); d.className = k; d.textContent = t; this.el.feed.append(d); while (this.el.feed.children.length > 3) this.el.feed.firstChild.remove(); setTimeout(() => d.remove(), 2000); }
   say(lines) { this.queue.push(...lines); }
   hush() { this.queue.length = 0; this.sayT = 0; }
   speak(name, text) { this.el.says.replaceChildren(Object.assign(document.createElement('b'), { textContent: name, style: `color:${TINT[name] || '#ffc53d'}` }), document.createTextNode(` ${text}`)); }
@@ -43,7 +43,7 @@ export class Hud {
     if (!pos) { el.style.display = 'none'; return; } const v = this.v.copy(pos).project(cam), W = innerWidth, H = innerHeight; let x = v.x, y = v.y; const behind = v.z > 1; if (behind) { x = -x; y = -y; } const off = behind || Math.abs(x) > 0.92 || Math.abs(y) > 0.84; if (off) { if (!clampEdge) { el.style.display = 'none'; return; } const k = Math.min(0.92 / Math.max(1e-3, Math.abs(x)), 0.84 / Math.max(1e-3, Math.abs(y))); if (behind || k < 1) { x *= k; y *= k; } } el.style.display = 'block'; el.style.transform = `translate(${((x * 0.5 + 0.5) * W).toFixed(1)}px,${((-y * 0.5 + 0.5) * H).toFixed(1)}px)`; if (el.tx !== text) { el.tx = text; el.lastElementChild.textContent = text; }
   }
   blips(g, dot) {
-    for (const f of g.fences) dot(f.x, f.z, '#35d6c4', '$'); dot(NEST.x, NEST.z, '#fff3dc', 'N'); g.feathers.forEach((f, i) => { if (!g.save.feathers.includes(i) && f.distanceTo(g.player.pos) < 420) dot(f.x, f.z, '#ffe27a', ''); }); for (const k in g.mates) { const m = g.mates[k]; if (m.mode !== 'off' && (g.metIt(k) || m.mode !== 'perch')) dot(m.pos.x, m.pos.z, ...BLIP[k]); } if (g.nextJob) { const q = g.placeOf(g.nextJob); dot(q.x, q.z, '#ffc53d', 'M'); } if (g.way) dot(g.way.x, g.way.z, '#ff8fd0', ''); if (g.goal) dot(g.goal.x, g.goal.z, '#ffc53d', '');
+    for (const f of g.fences) dot(f.x, f.z, '#35d6c4', '$'); dot(NEST.x, NEST.z, '#fff3dc', 'N'); if (!g.active) for (const d of g.play.dares) dot(d.at.x, d.at.z, ['#ff5fa2', '#e0955a', '#cfd9e6', '#ffc53d'][g.save.medals[d.id] || 0], '!'); g.feathers.forEach((f, i) => { if (!g.save.feathers.includes(i) && f.distanceTo(g.player.pos) < 420) dot(f.x, f.z, '#ffe27a', ''); }); for (const k in g.mates) { const m = g.mates[k]; if (m.mode !== 'off' && (g.metIt(k) || m.mode !== 'perch')) dot(m.pos.x, m.pos.z, ...BLIP[k]); } if (g.nextJob) { const q = g.placeOf(g.nextJob); dot(q.x, q.z, '#ffc53d', 'M'); } if (g.way) dot(g.way.x, g.way.z, '#ff8fd0', ''); if (g.goal) dot(g.goal.x, g.goal.z, '#ffc53d', '');
   }
   mini(g) {
     const c = this.c, S = 440, R = 178, m = S / 2, p = g.player.pos, z = 0.62 - clamp(g.player.speed / 90) * 0.22, a = g.camYaw; c.clearRect(0, 0, S, S); c.save(); c.beginPath(); c.arc(m, m, R, 0, TAU); c.clip(); c.fillStyle = '#164a66'; c.fillRect(0, 0, S, S); c.translate(m, m); c.rotate(a - Math.PI); c.scale(z * this.ms, z * this.ms); c.drawImage(this.map, -(p.x + HALF) / this.ms, -(p.z + HALF) / this.ms); c.restore();

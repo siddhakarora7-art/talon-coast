@@ -88,7 +88,7 @@ export class Sky {
     this.lx.set(0, 1, 0).cross(L).normalize(); this.ly.crossVectors(L, this.lx);
     this.lights.forEach((l, k) => {
       l.color.copy(col); l.intensity = 1;
-      const due = k === 0 || (k === 1 ? this.frame % 2 === 0 : this.frame % 8 === 0);
+      const due = k === 0 || (k === 1 ? this.frame % 2 === 1 : this.frame % 8 === 4) || this.frame < 9;
       if (!due) return;
       const { half, size, dist } = l.userData, tx = (half * 2) / size, f = this.f.copy(focus);
       if (k === 2) f.y *= 0.4;
