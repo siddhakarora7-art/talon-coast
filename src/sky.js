@@ -88,7 +88,7 @@ export class Sky {
     this.lx.set(0, 1, 0).cross(L).normalize(); this.ly.crossVectors(L, this.lx);
     this.lights.forEach((l, k) => {
       l.color.copy(col); l.intensity = 1;
-      const due = k === 0 || (k === 1 ? this.frame % 2 === 1 : this.frame % 8 === 4) || this.frame < 9;
+      const due = k === 0 || (k === 1 ? this.frame % ((this.easy || 0) > 1 ? 4 : 2) === 1 : this.frame % 8 === 4) || this.frame < 9;
       if (!due) return;
       const { half, size, dist } = l.userData, tx = (half * 2) / size, f = this.f.copy(focus);
       if (k === 2) f.y *= 0.4;
@@ -97,8 +97,9 @@ export class Sky {
       l.target.position.copy(f); l.position.copy(f).addScaledVector(L, dist);
       l.target.updateMatrixWorld(); l.updateMatrixWorld(); l.shadow.needsUpdate = true;
     });
-    if (this.frame % 30 === 0) { this.r.setRenderTarget(this.shadeRT); this.r.render(this.fsScene, this.cam); this.r.setRenderTarget(null); }
-    if (this.envAt < 0 || Math.abs(this.hour - this.envAt) > 0.06 || Math.abs(U.uStorm.value - (this.envStorm || 0)) > 0.06) {
+    { // the ground's own shadow map, one strip at a time so no single frame pays for all of it
+      const T = this.shadeRT, r = this.r, all = this.frame < 3 || Math.abs(this.hour - (this.shadeAt ?? -9)) > 0.12 || Math.abs(U.uStorm.value - (this.shadeStorm || 0)) > 0.12, n = 16, k = (this.frame >> 1) % n; if (all || this.frame % 2 === 0) { const auto = r.autoClear; r.autoClear = false; T.scissorTest = !all; T.scissor.set(0, all ? 0 : (k * 1024) / n, 1024, all ? 1024 : 1024 / n); r.setRenderTarget(T); r.render(this.fsScene, this.cam); r.setRenderTarget(null); r.autoClear = auto; if (all || k === n - 1) { this.shadeAt = this.hour; this.shadeStorm = U.uStorm.value; } } }
+    if (this.envAt < 0 || Math.abs(this.hour - this.envAt) > 0.10 || Math.abs(U.uStorm.value - (this.envStorm || 0)) > 0.06) {
       this.envAt = this.hour; this.envStorm = U.uStorm.value; this.envMat.uniforms.uAmb.value = this.amb;
       const old = this.env; this.env = this.pmrem.fromScene(this.envScene, 0, 0.1, 50);
       this.scene.environment = this.env.texture; old?.dispose();

@@ -5,6 +5,7 @@ import { U, WORLD, HALF, patch, depthMat, propMat, merge, box, cyl } from './lib
 import { CITY, NEST, forestAt, heightAt, inCity } from './terrain.js';
 import { districtOf, roadX, roadZ } from './city.js';
 
+export const LOD = { k: 1 }; // shrinks how far off the detailed versions are used when a computer needs the help
 export class Scatter {
   constructor(scene, items, lods, cell = 128) {
     this.cell = cell; this.buckets = new Map(); this.lods = lods; const o = new THREE.Object3D();
@@ -23,7 +24,7 @@ export class Scatter {
     for (const L of this.lods) L.n = 0;
     for (const b of this.list) {
       const d = Math.hypot(b.s.center.x - cam.x, b.s.center.y - cam.y, b.s.center.z - cam.z) - this.cell * 0.5;
-      const L = this.lods.find((q) => d < q.dist); if (!L) continue;
+      const L = this.lods.find((q, i) => d < q.dist * (i === this.lods.length - 1 && q.dist > 700 ? 1 : LOD.k)); if (!L) continue;
       if (d > 160 && !fr.intersectsSphere(b.s)) continue;
       const n = d > (L.thin || 1e9) ? b.n >> 1 : b.n;
       L.mesh.instanceMatrix.array.set(n === b.n ? b.m : b.m.subarray(0, n * 16), L.n * 16); L.mesh.instanceColor.array.set(n === b.n ? b.c : b.c.subarray(0, n * 3), L.n * 3); L.n += n;
@@ -148,7 +149,7 @@ export function buildFlora(scene, solids) {
   const lush = (x, z, r) => { for (let i = 0; i < 17; i++) { const a = i * 2.399, d = r * Math.sqrt(i / 16), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (heightAt(px, pz) > 3.8 && !inCity(px, pz, 0)) return true; } return false; };
 
   const fr = new THREE.Frustum(), M = new THREE.Matrix4(); let f = 0;
-  return { trees: oak.length + pine.length + palm.length, update(camera) { grass.position.set(0, 0, 0); if (f++ % 5) return; { const F = U.uFocus.value, up = F.y - Math.max(0, heightAt(F.x, F.z)); grass.visible = up < 190 && lush(F.x, F.z, 84); tufts.visible = up < 60 && grass.visible && lush(F.x, F.z, 25); } fr.setFromProjectionMatrix(M.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); for (const g of groups) g.update(camera.position, fr); this.detail?.update(camera.position, fr); }, grass };
+  return { trees: oak.length + pine.length + palm.length, update(camera) { grass.position.set(0, 0, 0); if (f++ % 5) return; { const F = U.uFocus.value, up = F.y - Math.max(0, heightAt(F.x, F.z)); grass.visible = up < 190 && lush(F.x, F.z, 84); tufts.visible = up < 60 && LOD.k > 0.9 && grass.visible && lush(F.x, F.z, 25); } fr.setFromProjectionMatrix(M.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); for (const g of groups) g.update(camera.position, fr); this.detail?.update(camera.position, fr); }, grass };
 }
 
 // A carpet of blades that wraps around the player, placed entirely on the GPU.

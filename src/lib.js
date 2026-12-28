@@ -58,6 +58,19 @@ float cloudCover(vec2 p) {
 
 // One sun, three shadow cascades. The smallest cascade that covers the point wins.
 {
+  THREE.ShaderChunk.shadowmap_pars_fragment += /* glsl */`
+#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 2
+float sunTap( sampler2D m, vec2 size, float bias, float radius, vec3 c ) {
+  c.z += bias; if ( c.z > 1.0 ) return 1.0; vec2 f = gl_FragCoord.xy;
+  #ifdef TALON
+  f += 5.588238 * floor( fract( uTime * 0.9375 ) * 64.0 );
+  #endif
+  float a = fract( 52.9829189 * fract( dot( f, vec2( 0.06711056, 0.00583715 ) ) ) ) * 6.2832;
+  vec2 d = vec2( cos( a ), sin( a ) ) * radius / size, e = vec2( - d.y, d.x ) * 0.5;
+  return ( texture2DCompare( m, c.xy + d, c.z ) + texture2DCompare( m, c.xy - d, c.z ) + texture2DCompare( m, c.xy + e, c.z ) + texture2DCompare( m, c.xy - e, c.z ) ) * 0.25;
+}
+#endif
+`;
   const src = THREE.ShaderChunk.lights_fragment_begin;
   const a = src.indexOf('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )');
   const b = src.indexOf('#if ( NUM_RECT_AREA_LIGHTS > 0 )');
@@ -71,7 +84,7 @@ float cloudCover(vec2 p) {
     vec2 q1 = abs( vDirectionalShadowCoord[ 1 ].xy - 0.5 ) * 2.0;
     vec2 q2 = abs( vDirectionalShadowCoord[ 2 ].xy - 0.5 ) * 2.0;
     float e0 = max( q0.x, q0.y ), e1 = max( q1.x, q1.y ), e2 = max( q2.x, q2.y );
-    #define CASCADE( i ) getShadow( directionalShadowMap[ i ], directionalLightShadows[ i ].shadowMapSize, 1.0, directionalLightShadows[ i ].shadowBias, directionalLightShadows[ i ].shadowRadius, vDirectionalShadowCoord[ i ] )
+    #define CASCADE( i ) sunTap( directionalShadowMap[ i ], directionalLightShadows[ i ].shadowMapSize, directionalLightShadows[ i ].shadowBias, directionalLightShadows[ i ].shadowRadius, vDirectionalShadowCoord[ i ].xyz )
     if ( e0 < 0.98 ) {
       sunShadow = CASCADE( 0 );
       if ( e0 > 0.85 ) sunShadow = mix( sunShadow, CASCADE( 1 ), smoothstep( 0.85, 0.98, e0 ) );

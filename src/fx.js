@@ -51,7 +51,7 @@ export class FX {
 
   update(dt, eagle, strength, cam) {
     this.now += dt; this.pm.uniforms.uNow.value = this.now;
-    if (this.dirty) { for (const k in this.at) this.at[k].needsUpdate = true; this.dirty = false; }
+    if (this.dirty) { const a = this.sent || 0, b = this.i; for (const k in this.at) { const q = this.at[k], n = q.itemSize; q.clearUpdateRanges(); if (b > a) q.addUpdateRange(a * n, (b - a) * n); else { q.addUpdateRange(a * n, (this.N - a) * n); if (b) q.addUpdateRange(0, b * n); } q.needsUpdate = true; } this.sent = b; this.dirty = false; }
     this.trails.forEach((t, k) => {
       const p = t.pts.length >= this.R ? t.pts.pop() : { p: new THREE.Vector3() }; eagle.wingtip(k, p.p); p.a = strength; t.pts.unshift(p);
       const { pos, al, pts } = t; for (let i = 0; i < this.R; i++) { const q = pts[Math.min(i, pts.length - 1)], w = 0.010 + i * 0.0016; pos.setXYZ(i * 2, q.p.x, q.p.y - w, q.p.z); pos.setXYZ(i * 2 + 1, q.p.x, q.p.y + w, q.p.z); const a = q.a * (1 - i / this.R) * Math.min(1, i / 4) * 0.8; al.setX(i * 2, a); al.setX(i * 2 + 1, a); } pos.needsUpdate = al.needsUpdate = true;

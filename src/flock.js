@@ -40,7 +40,7 @@ export class Mate {
       Object.assign(a, { flap: this.landing ? 0.85 : dive ? 0 : this.flapK, rate: this.landing ? 3.3 : lerp(3.0, 2.3, clamp(sp / 45)), tuck: dive ? smooth(40, 62, sp) : smooth(40, 70, sp) * 0.5, fold: 0, stand: 0, brake: this.landing ? 1 : 0, legs: this.landing ? 0.65 : this.legsT > 0 ? 1 : 0, grip: this.carrying ? 1 : 0, bank: clamp(this.turn * 0.7, -1, 1), pitch: clamp(vel.y * 0.03, -1, 1), yaw: clamp(-this.turn * 0.5, -1, 1), fan: this.landing ? 1 : 0.28 + Math.abs(this.turn) * 0.3, load: clamp(Math.abs(this.turn) * sp * 0.012), level: -this.bank * 0.72, walk: 0, crouch: 0, headPitch: 0.04, speed: sp });
       const to = this.look || (this.mode === 'follow' && P.pos); a.headYaw = to && Math.sin(this.t * 0.6) > -0.2 ? clamp(wrapAngle(Math.atan2(to.x - pos.x, to.z - pos.z) - this.yaw), -0.95, 0.95) * 0.8 : clamp(-this.turn * 0.3, -0.7, 0.7);
     }
-    const r = this.e.root; r.position.copy(pos); if (!this.free) r.rotation.set(-this.pitch, this.yaw, this.bank); const far = pos.distanceTo(g.camera.position); r.visible = far < 900; if (far < 260 || (g.tick & 7) === 0) this.e.update(far < 260 ? dt : dt * 8, a);
+    const r = this.e.root; r.position.copy(pos); if (!this.free) r.rotation.set(-this.pitch, this.yaw, this.bank); const far = pos.distanceTo(g.camera.position); r.visible = far < 420; if (far < 260 || (g.tick & 7) === 0) this.e.update(far < 260 ? dt : dt * 8, a);
     if (g.audio && a.flap > 0.3 && this.e.phase < (this.lp || 0) && far < 40) g.audio.flap(a.flap * 0.28); this.lp = this.e.phase;
   }
 
